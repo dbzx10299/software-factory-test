@@ -2,16 +2,12 @@ import { inject, provide, readonly, ref, type InjectionKey } from 'vue'
 
 /**
  * Whether the Cart Drawer is open. This is UI state, kept apart from the Cart:
- * the header's cart button opens it and the Cart Drawer closes it.
+ * the header's cart icon button opens it and the Cart Drawer closes it.
  */
 function createCartDrawer() {
   const isOpen = ref(false)
-  // The control that opened the Cart Drawer, so focus can go back to it on close.
-  // Passed in rather than read from document.activeElement: some browsers don't focus buttons on click.
-  let opener: HTMLElement | null = null
 
-  function open(openedBy: HTMLElement | null = null): void {
-    opener = openedBy
+  function open(): void {
     isOpen.value = true
   }
 
@@ -19,7 +15,7 @@ function createCartDrawer() {
     isOpen.value = false
   }
 
-  return { isOpen: readonly(isOpen), open, close, opener: () => opener }
+  return { isOpen: readonly(isOpen), open, close }
 }
 
 export type CartDrawerState = ReturnType<typeof createCartDrawer>

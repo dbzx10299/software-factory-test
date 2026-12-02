@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 import { useCart } from '../cart'
 import { useCartDrawer } from '../cartDrawer'
 
@@ -11,13 +11,27 @@ const cartButtonLabel = computed(() => {
   if (count === 0) return 'Open cart'
   return `Open cart, ${count} ${count === 1 ? 'Product' : 'Products'}`
 })
+
+// However the Cart Drawer closes, focus comes back to the cart icon button.
+const cartIconButton = useTemplateRef<HTMLButtonElement>('cartIconButton')
+watch(
+  cartDrawer.isOpen,
+  (isOpen) => {
+    if (!isOpen) cartIconButton.value?.focus()
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
   <header class="site-header">
     <span class="site-name">Cart Prototype</span>
-    <button type="button" class="cart-button" :aria-label="cartButtonLabel"
-      @click="cartDrawer.open($event.currentTarget as HTMLElement)"
+    <button
+      ref="cartIconButton"
+      type="button"
+      class="cart-button"
+      :aria-label="cartButtonLabel"
+      @click="cartDrawer.open()"
     >
       <svg
         aria-hidden="true"

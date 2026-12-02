@@ -3,6 +3,16 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import App from './App.vue'
 
+/**
+ * The dimmed backdrop has no role of its own: it is the element the Cart Drawer's
+ * dialog panel sits in, so a click landing on it directly is a backdrop click.
+ */
+function backdrop(): HTMLElement {
+  const backdrop = screen.getByRole('dialog', { name: 'Cart' }).parentElement
+  if (!backdrop) throw new Error('The Cart Drawer dialog has no backdrop')
+  return backdrop
+}
+
 function renderApp() {
   const user = userEvent.setup()
   render(App)
@@ -159,13 +169,11 @@ describe('Cart Drawer', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  // As with a native <dialog>, the dimmed backdrop is the dialog element itself:
-  // a click that lands on it directly, outside the panel's content, is a backdrop click.
   it('closes when the backdrop is clicked', async () => {
     const { user } = renderApp()
     await user.click(screen.getByRole('button', { name: /^Open cart/ }))
 
-    await user.click(screen.getByRole('dialog', { name: 'Cart' }))
+    await user.click(backdrop())
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
@@ -174,6 +182,7 @@ describe('Cart Drawer', () => {
     const { user } = renderApp()
     await user.click(screen.getByRole('button', { name: /^Open cart/ }))
 
+    await user.click(screen.getByRole('dialog', { name: 'Cart' }))
     await user.click(screen.getByRole('heading', { name: 'Cart' }))
     await user.click(screen.getByText('Your cart is empty'))
 
@@ -187,7 +196,7 @@ type User = ReturnType<typeof userEvent.setup>
 const closeMethods = {
   'the "Close cart" button': (user: User) => user.click(screen.getByRole('button', { name: 'Close cart' })),
   Escape: (user: User) => user.keyboard('{Escape}'),
-  'the backdrop': (user: User) => user.click(screen.getByRole('dialog', { name: 'Cart' })),
+  'the backdrop': (user: User) => user.click(backdrop()),
 }
 
 // jsdom doesn't lay out pages, so the scroll lock is checked through the document's style.

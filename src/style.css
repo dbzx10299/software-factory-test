@@ -108,7 +108,7 @@ main {
   color: var(--muted);
 }
 
-/* Cart Drawer: the dialog element is the dimmed backdrop; the panel slides in from the right. */
+/* Cart Drawer: a role-less dimmed backdrop; the dialog panel slides in from the right. */
 .cart-drawer {
   position: fixed;
   inset: 0;

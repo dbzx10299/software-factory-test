@@ -82,20 +82,15 @@ watch(
 </script>
 
 <template>
-  <!--
-    Like a native <dialog>, the dialog element is the full-screen dimmed backdrop
-    and the panel sits inside it: a click landing on the dialog itself is a backdrop click.
-  -->
-  <div
-    v-if="cartDrawer.isOpen.value"
-    ref="dialog"
-    class="cart-drawer"
-    role="dialog"
-    aria-modal="true"
-    :aria-labelledby="headingId"
-    @click.self="cartDrawer.close()"
-  >
-    <div class="cart-drawer-panel">
+  <!-- The dimmed backdrop: role-less, so a click landing on it directly closes the Cart Drawer. -->
+  <div v-if="cartDrawer.isOpen.value" class="cart-drawer" @click.self="cartDrawer.close()">
+    <div
+      ref="dialog"
+      class="cart-drawer-panel"
+      role="dialog"
+      aria-modal="true"
+      :aria-labelledby="headingId"
+    >
       <div class="cart-drawer-header">
         <h2 :id="headingId">Cart</h2>
         <button

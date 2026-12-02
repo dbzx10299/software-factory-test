@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useId } from 'vue'
+import { onBeforeUnmount, onMounted, useId, watch } from 'vue'
 import CartLine from './CartLine.vue'
 import { useCart } from '../cart'
 import { useCartDrawer } from '../cartDrawer'
@@ -16,6 +16,21 @@ function closeOnEscape(event: KeyboardEvent): void {
 }
 onMounted(() => document.addEventListener('keydown', closeOnEscape))
 onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape))
+
+// Scroll lock: while open, the page behind the Cart Drawer can't scroll.
+let overflowBeforeLock: string | null = null
+function lockScroll(): void {
+  if (overflowBeforeLock !== null) return
+  overflowBeforeLock = document.documentElement.style.overflow
+  document.documentElement.style.overflow = 'hidden'
+}
+function unlockScroll(): void {
+  if (overflowBeforeLock === null) return
+  document.documentElement.style.overflow = overflowBeforeLock
+  overflowBeforeLock = null
+}
+watch(cartDrawer.isOpen, (isOpen) => (isOpen ? lockScroll() : unlockScroll()), { immediate: true })
+onBeforeUnmount(unlockScroll)
 </script>
 
 <template>

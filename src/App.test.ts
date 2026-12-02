@@ -180,3 +180,41 @@ describe('Cart Drawer', () => {
     expect(screen.getByRole('dialog', { name: 'Cart' })).toBeInTheDocument()
   })
 })
+
+// jsdom doesn't lay out pages, so the scroll lock is checked through the document's style.
+describe('Cart Drawer scroll lock', () => {
+  const closeMethods = {
+    'the "Close cart" button': async (user: ReturnType<typeof userEvent.setup>) =>
+      user.click(screen.getByRole('button', { name: 'Close cart' })),
+    Escape: async (user: ReturnType<typeof userEvent.setup>) => user.keyboard('{Escape}'),
+    'the backdrop': async (user: ReturnType<typeof userEvent.setup>) =>
+      user.click(screen.getByRole('dialog', { name: 'Cart' })),
+  }
+
+  it('locks page scroll while the Cart Drawer is open', async () => {
+    const { user } = renderApp()
+    expect(document.documentElement.style.overflow).toBe('')
+
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    expect(document.documentElement.style.overflow).toBe('hidden')
+  })
+
+  it.each(Object.entries(closeMethods))('restores page scroll after closing with %s', async (_, close) => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    await close(user)
+
+    expect(document.documentElement.style.overflow).toBe('')
+  })
+
+  it('restores page scroll when the App unmounts with the Cart Drawer open', async () => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    cleanup()
+
+    expect(document.documentElement.style.overflow).toBe('')
+  })
+})

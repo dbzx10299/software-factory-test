@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useCart } from '../cart'
+import { useCartDrawer } from '../cartDrawer'
 
 const cart = useCart()
+const cartDrawer = useCartDrawer()
 
 const cartButtonLabel = computed(() => {
   const count = cart.count.value
@@ -14,7 +16,9 @@ const cartButtonLabel = computed(() => {
 <template>
   <header class="site-header">
     <span class="site-name">Cart Prototype</span>
-    <button type="button" class="cart-button" :aria-label="cartButtonLabel">
+    <button type="button" class="cart-button" :aria-label="cartButtonLabel"
+      @click="cartDrawer.open()"
+    >
       <svg
         aria-hidden="true"
         focusable="false"

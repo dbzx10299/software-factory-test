@@ -8,7 +8,8 @@ import type { Product } from './product'
 function createCart() {
   const products = ref<Product[]>([])
 
-  const cartLines = computed(() => readonly(products.value))
+  /** The Products in the Cart, in the order added: one Cart Line each. */
+  const productsInCart = computed(() => readonly(products.value))
   const count = computed(() => products.value.length)
   const totalCents = computed(() =>
     products.value.reduce((sum, product) => sum + product.priceCents, 0),
@@ -27,7 +28,7 @@ function createCart() {
     products.value = products.value.filter((product) => product.id !== productId)
   }
 
-  return { cartLines, count, totalCents, has, add, remove }
+  return { productsInCart, count, totalCents, has, add, remove }
 }
 
 export type Cart = ReturnType<typeof createCart>

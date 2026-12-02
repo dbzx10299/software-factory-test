@@ -70,7 +70,7 @@ async function removeCartLine(productId: string, index: number): Promise<void> {
       <p v-if="cart.count.value === 0">Your cart is empty</p>
       <ul v-else ref="cartLineList" class="cart-lines">
         <CartLine
-          v-for="(product, index) in cart.cartLines.value"
+          v-for="(product, index) in cart.productsInCart.value"
           :key="product.id"
           :product="product"
           @remove="removeCartLine(product.id, index)"

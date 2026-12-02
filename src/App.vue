@@ -4,7 +4,7 @@ import SiteHeader from './components/SiteHeader.vue'
 import CartDrawer from './components/CartDrawer.vue'
 import { provideCart } from './cart'
 import { provideCartDrawer } from './cartDrawer'
-import { product } from './product'
+import { ceramicMug } from './product'
 
 provideCart()
 provideCartDrawer()
@@ -13,7 +13,7 @@ provideCartDrawer()
 <template>
   <SiteHeader />
   <main>
-    <ProductCard :product="product" />
+    <ProductCard :product="ceramicMug" />
   </main>
   <CartDrawer />
 </template>

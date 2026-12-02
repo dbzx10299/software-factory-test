@@ -46,14 +46,20 @@ button:disabled {
   font-weight: 600;
 }
 
-.cart-button {
-  position: relative;
-  display: inline-flex;
-  padding: 0.5rem;
+/* Icon-only buttons: the cart icon button, the Cart Drawer's × button and each Cart Line's remove button. */
+.cart-button,
+.cart-drawer-close,
+.cart-line-remove {
   border: 0;
   border-radius: 0.5rem;
   background: transparent;
   color: var(--text);
+}
+
+.cart-button {
+  position: relative;
+  display: inline-flex;
+  padding: 0.5rem;
 }
 
 .cart-badge {
@@ -108,7 +114,7 @@ main {
   color: var(--muted);
 }
 
-/* Cart Drawer: the dialog element is the dimmed backdrop; the panel slides in from the right. */
+/* Cart Drawer: a role-less dimmed backdrop; the dialog panel slides in from the right. */
 .cart-drawer {
   position: fixed;
   inset: 0;
@@ -145,10 +151,6 @@ main {
 
 .cart-drawer-close {
   padding: 0.25rem 0.5rem;
-  border: 0;
-  border-radius: 0.5rem;
-  background: transparent;
-  color: var(--text);
   font-size: 1.5rem;
   line-height: 1;
 }
@@ -178,11 +180,7 @@ main {
 .cart-line-remove {
   display: inline-flex;
   padding: 0.375rem;
-  border: 0;
-  border-radius: 0.5rem;
-  background: transparent;
   color: var(--muted);
-  cursor: pointer;
 }
 
 .cart-line-remove:hover {

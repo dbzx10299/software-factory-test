@@ -8,7 +8,7 @@ export interface Product {
   priceCents: number
 }
 
-export const product: Product = {
+export const ceramicMug: Product = {
   id: 'ceramic-mug',
   title: 'Ceramic Mug',
   image: ceramicMugImage,

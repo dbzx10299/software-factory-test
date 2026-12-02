@@ -227,4 +227,31 @@ describe('Cart Drawer focus', () => {
 
     expect(screen.getByRole('dialog', { name: 'Cart' })).toContainElement(document.activeElement as HTMLElement)
   })
+
+  // The Product is in the Cart so the dialog holds every kind of control it can have.
+  async function openCartDrawerWithProduct() {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: 'Add to cart' }))
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+    const controls = within(screen.getByRole('dialog', { name: 'Cart' })).getAllByRole('button')
+    return { user, first: controls[0], last: controls[controls.length - 1] }
+  }
+
+  it('wraps Tab from the last control in the dialog to the first', async () => {
+    const { user, first, last } = await openCartDrawerWithProduct()
+    last.focus()
+
+    await user.tab()
+
+    expect(first).toHaveFocus()
+  })
+
+  it('wraps Shift+Tab from the first control in the dialog to the last', async () => {
+    const { user, first, last } = await openCartDrawerWithProduct()
+    first.focus()
+
+    await user.tab({ shift: true })
+
+    expect(last).toHaveFocus()
+  })
 })

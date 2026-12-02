@@ -10,12 +10,48 @@ const cartDrawer = useCartDrawer()
 
 const headingId = useId()
 
-// Listen on the document: focus may still be on the cart button when the drawer opens.
-function closeOnEscape(event: KeyboardEvent): void {
-  if (event.key === 'Escape' && cartDrawer.isOpen.value) cartDrawer.close()
+const dialog = useTemplateRef<HTMLElement>('dialog')
+
+const focusableSelector = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(',')
+
+// Queried on every Tab, so controls that come and go (e.g. Cart Lines) are always included.
+function focusableElements(): HTMLElement[] {
+  return Array.from(dialog.value?.querySelectorAll<HTMLElement>(focusableSelector) ?? [])
 }
-onMounted(() => document.addEventListener('keydown', closeOnEscape))
-onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape))
+
+// Keep Tab and Shift+Tab inside the dialog, wrapping at either end.
+function trapTab(event: KeyboardEvent): void {
+  const focusables = focusableElements()
+  if (focusables.length === 0) return
+  const first = focusables[0]
+  const last = focusables[focusables.length - 1]
+  const active = document.activeElement
+  const focusIsInside = active instanceof HTMLElement && dialog.value?.contains(active)
+  if (event.shiftKey && (active === first || !focusIsInside)) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && (active === last || !focusIsInside)) {
+    event.preventDefault()
+    first.focus()
+  }
+}
+
+// Listen on the document so keys are caught even if focus has left the dialog
+// (e.g. after a click on non-focusable panel content).
+function onKeydown(event: KeyboardEvent): void {
+  if (!cartDrawer.isOpen.value) return
+  if (event.key === 'Escape') cartDrawer.close()
+  else if (event.key === 'Tab') trapTab(event)
+}
+onMounted(() => document.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 
 // Scroll lock: while open, the page behind the Cart Drawer can't scroll.
 let overflowBeforeLock: string | null = null
@@ -50,6 +86,7 @@ watch(
   -->
   <div
     v-if="cartDrawer.isOpen.value"
+    ref="dialog"
     class="cart-drawer"
     role="dialog"
     aria-modal="true"

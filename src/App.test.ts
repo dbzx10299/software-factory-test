@@ -192,7 +192,6 @@ const closeMethods = {
 
 // jsdom doesn't lay out pages, so the scroll lock is checked through the document's style.
 describe('Cart Drawer scroll lock', () => {
-
   it('locks page scroll while the Cart Drawer is open', async () => {
     const { user } = renderApp()
     expect(document.documentElement.style.overflow).toBe('')
@@ -264,5 +263,56 @@ describe('Cart Drawer focus', () => {
     await close(user)
 
     expect(screen.getByRole('button', { name: /^Open cart/ })).toHaveFocus()
+  })
+})
+
+describe('Removing a Product from the Cart', () => {
+  async function renderAppWithProductInOpenCart() {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: 'Add to cart' }))
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+    return { user, drawer: within(screen.getByRole('dialog', { name: 'Cart' })) }
+  }
+
+  it('takes the Cart Line out, keeps the drawer open and says "Your cart is empty"', async () => {
+    const { user, drawer } = await renderAppWithProductInOpenCart()
+
+    await user.click(drawer.getByRole('button', { name: 'Remove Ceramic Mug from cart' }))
+
+    expect(screen.getByRole('dialog', { name: 'Cart' })).toBeInTheDocument()
+    expect(drawer.queryByRole('listitem')).not.toBeInTheDocument()
+    expect(drawer.getByText('Your cart is empty')).toBeVisible()
+  })
+
+  // Decision: the Total is always shown, so it reads "$0.00" after the last removal.
+  it('updates the Total to $0.00', async () => {
+    const { user, drawer } = await renderAppWithProductInOpenCart()
+
+    await user.click(drawer.getByRole('button', { name: 'Remove Ceramic Mug from cart' }))
+
+    expect(drawer.getByText(/^Total\s*\$0\.00$/)).toBeVisible()
+  })
+
+  it('hides the Cart Badge and drops the count from the cart button name', async () => {
+    const { user, drawer } = await renderAppWithProductInOpenCart()
+
+    await user.click(drawer.getByRole('button', { name: 'Remove Ceramic Mug from cart' }))
+    await user.click(screen.getByRole('button', { name: 'Close cart' }))
+
+    const cartButton = screen.getByRole('button', { name: 'Open cart' })
+    expect(cartButton).not.toHaveTextContent(/\d/)
+  })
+
+  it('brings back an enabled "Add to cart" on the Product Card, and adding again works', async () => {
+    const { user, drawer } = await renderAppWithProductInOpenCart()
+
+    await user.click(drawer.getByRole('button', { name: 'Remove Ceramic Mug from cart' }))
+    await user.click(screen.getByRole('button', { name: 'Close cart' }))
+
+    const addButton = screen.getByRole('button', { name: 'Add to cart' })
+    expect(addButton).toBeEnabled()
+    await user.click(addButton)
+    expect(screen.getByRole('button', { name: 'In cart' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Open cart, 1 Product' })).toHaveTextContent('1')
   })
 })

@@ -17,7 +17,7 @@ const cartButtonLabel = computed(() => {
   <header class="site-header">
     <span class="site-name">Cart Prototype</span>
     <button type="button" class="cart-button" :aria-label="cartButtonLabel"
-      @click="cartDrawer.open()"
+      @click="cartDrawer.open($event.currentTarget as HTMLElement)"
     >
       <svg
         aria-hidden="true"

@@ -181,6 +181,91 @@ describe('Cart Drawer', () => {
   })
 })
 
+type User = ReturnType<typeof userEvent.setup>
+
+/** Every way to close an open Cart Drawer. */
+const closeMethods = {
+  'the "Close cart" button': (user: User) => user.click(screen.getByRole('button', { name: 'Close cart' })),
+  Escape: (user: User) => user.keyboard('{Escape}'),
+  'the backdrop': (user: User) => user.click(screen.getByRole('dialog', { name: 'Cart' })),
+}
+
+// jsdom doesn't lay out pages, so the scroll lock is checked through the document's style.
+describe('Cart Drawer scroll lock', () => {
+  it('locks page scroll while the Cart Drawer is open', async () => {
+    const { user } = renderApp()
+    expect(document.documentElement.style.overflow).toBe('')
+
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    expect(document.documentElement.style.overflow).toBe('hidden')
+  })
+
+  it.each(Object.entries(closeMethods))('restores page scroll after closing with %s', async (_, close) => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    await close(user)
+
+    expect(document.documentElement.style.overflow).toBe('')
+  })
+
+  it('restores page scroll when the App unmounts with the Cart Drawer open', async () => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    cleanup()
+
+    expect(document.documentElement.style.overflow).toBe('')
+  })
+})
+
+describe('Cart Drawer focus', () => {
+  it('moves focus into the dialog when it opens', async () => {
+    const { user } = renderApp()
+
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    expect(screen.getByRole('dialog', { name: 'Cart' })).toContainElement(document.activeElement as HTMLElement)
+  })
+
+  // The Product is in the Cart so the dialog holds every kind of control it can have.
+  async function openCartDrawerWithProduct() {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: 'Add to cart' }))
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+    const controls = within(screen.getByRole('dialog', { name: 'Cart' })).getAllByRole('button')
+    return { user, first: controls[0], last: controls[controls.length - 1] }
+  }
+
+  it('wraps Tab from the last control in the dialog to the first', async () => {
+    const { user, first, last } = await openCartDrawerWithProduct()
+    last.focus()
+
+    await user.tab()
+
+    expect(first).toHaveFocus()
+  })
+
+  it('wraps Shift+Tab from the first control in the dialog to the last', async () => {
+    const { user, first, last } = await openCartDrawerWithProduct()
+    first.focus()
+
+    await user.tab({ shift: true })
+
+    expect(last).toHaveFocus()
+  })
+
+  it.each(Object.entries(closeMethods))('returns focus to the cart button after closing with %s', async (_, close) => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    await close(user)
+
+    expect(screen.getByRole('button', { name: /^Open cart/ })).toHaveFocus()
+  })
+})
+
 describe('Removing a Product from the Cart', () => {
   async function renderAppWithProductInOpenCart() {
     const { user } = renderApp()

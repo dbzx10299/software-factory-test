@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useId, watch } from 'vue'
+import { onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
 import CartLine from './CartLine.vue'
 import { useCart } from '../cart'
 import { useCartDrawer } from '../cartDrawer'
@@ -31,6 +31,16 @@ function unlockScroll(): void {
 }
 watch(cartDrawer.isOpen, (isOpen) => (isOpen ? lockScroll() : unlockScroll()), { immediate: true })
 onBeforeUnmount(unlockScroll)
+
+// Focus: on open, move focus into the dialog (the × button).
+const closeButton = useTemplateRef<HTMLButtonElement>('closeButton')
+watch(
+  cartDrawer.isOpen,
+  (isOpen) => {
+    if (isOpen) closeButton.value?.focus()
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
@@ -50,6 +60,7 @@ onBeforeUnmount(unlockScroll)
       <div class="cart-drawer-header">
         <h2 :id="headingId">Cart</h2>
         <button
+          ref="closeButton"
           type="button"
           class="cart-drawer-close"
           aria-label="Close cart"

@@ -218,3 +218,13 @@ describe('Cart Drawer scroll lock', () => {
     expect(document.documentElement.style.overflow).toBe('')
   })
 })
+
+describe('Cart Drawer focus', () => {
+  it('moves focus into the dialog when it opens', async () => {
+    const { user } = renderApp()
+
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    expect(screen.getByRole('dialog', { name: 'Cart' })).toContainElement(document.activeElement as HTMLElement)
+  })
+})

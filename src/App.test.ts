@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/vue'
+import { cleanup, render, screen, within } from '@testing-library/vue'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import App from './App.vue'
@@ -85,5 +85,98 @@ describe('Adding a Product to the Cart', () => {
     await user.click(screen.getByRole('button', { name: 'Add to cart' }))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('Cart Drawer', () => {
+  it('opens as a modal dialog named "Cart" from the cart button', async () => {
+    const { user } = renderApp()
+
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    const drawer = screen.getByRole('dialog', { name: 'Cart' })
+    expect(drawer).toHaveAttribute('aria-modal', 'true')
+    expect(screen.getByRole('heading', { name: 'Cart' })).toBeVisible()
+  })
+
+  it('says "Your cart is empty" when opened with an empty Cart', async () => {
+    const { user } = renderApp()
+
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    expect(within(screen.getByRole('dialog', { name: 'Cart' })).getByText('Your cart is empty')).toBeVisible()
+  })
+
+  it('shows a Cart Line with the Product image, title and price after adding the Product', async () => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: 'Add to cart' }))
+
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    const drawer = within(screen.getByRole('dialog', { name: 'Cart' }))
+    const cartLine = drawer.getByRole('listitem')
+    expect(within(cartLine).getByRole('img', { name: 'Ceramic Mug' })).toBeInTheDocument()
+    expect(cartLine).toHaveTextContent('Ceramic Mug')
+    expect(cartLine).toHaveTextContent('$12.00')
+    expect(drawer.queryByText('Your cart is empty')).not.toBeInTheDocument()
+  })
+
+  it('shows the Total formatted in USD with the Product in the Cart', async () => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: 'Add to cart' }))
+
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    const drawer = within(screen.getByRole('dialog', { name: 'Cart' }))
+    expect(drawer.getByText(/^Total\s*\$12\.00$/)).toBeVisible()
+  })
+
+  // Decision: the Total is always shown, so an empty Cart reads "$0.00".
+  it('shows a Total of $0.00 when the Cart is empty', async () => {
+    const { user } = renderApp()
+
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    const drawer = within(screen.getByRole('dialog', { name: 'Cart' }))
+    expect(drawer.getByText(/^Total\s*\$0\.00$/)).toBeVisible()
+  })
+
+  it('closes with the "Close cart" button', async () => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    await user.click(screen.getByRole('button', { name: 'Close cart' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('closes when Escape is pressed', async () => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  // As with a native <dialog>, the dimmed backdrop is the dialog element itself:
+  // a click that lands on it directly, outside the panel's content, is a backdrop click.
+  it('closes when the backdrop is clicked', async () => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    await user.click(screen.getByRole('dialog', { name: 'Cart' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('stays open when clicking inside the panel', async () => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    await user.click(screen.getByRole('heading', { name: 'Cart' }))
+    await user.click(screen.getByText('Your cart is empty'))
+
+    expect(screen.getByRole('dialog', { name: 'Cart' })).toBeInTheDocument()
   })
 })

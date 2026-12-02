@@ -181,15 +181,17 @@ describe('Cart Drawer', () => {
   })
 })
 
+type User = ReturnType<typeof userEvent.setup>
+
+/** Every way to close an open Cart Drawer. */
+const closeMethods = {
+  'the "Close cart" button': (user: User) => user.click(screen.getByRole('button', { name: 'Close cart' })),
+  Escape: (user: User) => user.keyboard('{Escape}'),
+  'the backdrop': (user: User) => user.click(screen.getByRole('dialog', { name: 'Cart' })),
+}
+
 // jsdom doesn't lay out pages, so the scroll lock is checked through the document's style.
 describe('Cart Drawer scroll lock', () => {
-  const closeMethods = {
-    'the "Close cart" button': async (user: ReturnType<typeof userEvent.setup>) =>
-      user.click(screen.getByRole('button', { name: 'Close cart' })),
-    Escape: async (user: ReturnType<typeof userEvent.setup>) => user.keyboard('{Escape}'),
-    'the backdrop': async (user: ReturnType<typeof userEvent.setup>) =>
-      user.click(screen.getByRole('dialog', { name: 'Cart' })),
-  }
 
   it('locks page scroll while the Cart Drawer is open', async () => {
     const { user } = renderApp()
@@ -253,5 +255,14 @@ describe('Cart Drawer focus', () => {
     await user.tab({ shift: true })
 
     expect(last).toHaveFocus()
+  })
+
+  it.each(Object.entries(closeMethods))('returns focus to the cart button after closing with %s', async (_, close) => {
+    const { user } = renderApp()
+    await user.click(screen.getByRole('button', { name: /^Open cart/ }))
+
+    await close(user)
+
+    expect(screen.getByRole('button', { name: /^Open cart/ })).toHaveFocus()
   })
 })

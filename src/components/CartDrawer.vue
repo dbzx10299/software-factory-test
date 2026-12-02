@@ -68,12 +68,14 @@ function unlockScroll(): void {
 watch(cartDrawer.isOpen, (isOpen) => (isOpen ? lockScroll() : unlockScroll()), { immediate: true })
 onBeforeUnmount(unlockScroll)
 
-// Focus: on open, move focus into the dialog (the × button).
+// Focus: on open, move focus into the dialog (the × button);
+// on close, by any method, send it back to the control that opened it (the cart button).
 const closeButton = useTemplateRef<HTMLButtonElement>('closeButton')
 watch(
   cartDrawer.isOpen,
   (isOpen) => {
     if (isOpen) closeButton.value?.focus()
+    else cartDrawer.opener()?.focus()
   },
   { flush: 'post' },
 )

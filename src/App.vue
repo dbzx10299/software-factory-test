@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
+import ProductCard from './components/ProductCard.vue'
+import { product } from './product'
 </script>
 
 <template>
-  <HelloWorld />
+  <main>
+    <ProductCard :product="product" />
+  </main>
 </template>

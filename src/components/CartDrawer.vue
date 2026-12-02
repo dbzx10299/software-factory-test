@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
 import CartLine from './CartLine.vue'
 import { useCart } from '../cart'
 import { useCartDrawer } from '../cartDrawer'
@@ -79,6 +79,17 @@ watch(
   },
   { flush: 'post' },
 )
+
+// Removing a Cart Line destroys its focused remove button, so move focus to the remove
+// button now in its place (the next Cart Line, else the previous one), else the × button.
+const cartLineList = useTemplateRef<HTMLElement>('cartLineList')
+async function removeCartLine(productId: string, index: number): Promise<void> {
+  cart.remove(productId)
+  await nextTick()
+  const removeButtons = cartLineList.value?.querySelectorAll<HTMLElement>('.cart-line-remove') ?? []
+  const target = removeButtons[Math.min(index, removeButtons.length - 1)] ?? closeButton.value
+  target?.focus()
+}
 </script>
 
 <template>
@@ -104,8 +115,13 @@ watch(
         </button>
       </div>
       <p v-if="cart.count.value === 0">Your cart is empty</p>
-      <ul v-else class="cart-lines">
-        <CartLine v-for="product in cart.cartLines.value" :key="product.id" :product="product" />
+      <ul v-else ref="cartLineList" class="cart-lines">
+        <CartLine
+          v-for="(product, index) in cart.cartLines.value"
+          :key="product.id"
+          :product="product"
+          @remove="removeCartLine(product.id, index)"
+        />
       </ul>
       <p class="cart-total">Total {{ formatPrice(cart.totalCents.value) }}</p>
     </div>

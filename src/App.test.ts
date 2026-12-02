@@ -293,6 +293,14 @@ describe('Removing a Product from the Cart', () => {
     expect(drawer.getByText('Your cart is empty')).toBeVisible()
   })
 
+  it('moves focus to the "Close cart" button when the last Cart Line is removed', async () => {
+    const { user, drawer } = await renderAppWithProductInOpenCart()
+
+    await user.click(drawer.getByRole('button', { name: 'Remove Ceramic Mug from cart' }))
+
+    expect(drawer.getByRole('button', { name: 'Close cart' })).toHaveFocus()
+  })
+
   // Decision: the Total is always shown, so it reads "$0.00" after the last removal.
   it('updates the Total to $0.00', async () => {
     const { user, drawer } = await renderAppWithProductInOpenCart()
